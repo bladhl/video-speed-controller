@@ -1,8 +1,6 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { loadVSC } = require("./load-constants");
-
-const VSC = loadVSC();
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { VSC } from "../constants.ts";
 
 test("clamp respects MIN_SPEED and MAX_SPEED", () => {
   assert.equal(VSC.clamp(0), VSC.MIN_SPEED);
@@ -49,6 +47,7 @@ test("VSC constants shape", () => {
 test("VSC is frozen — constants cannot be mutated at runtime", () => {
   assert.throws(() => {
     "use strict";
+    // @ts-expect-error — intentional mutation attempt to verify freeze
     VSC.MIN_SPEED = 999;
   });
 });

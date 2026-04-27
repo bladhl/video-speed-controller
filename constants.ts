@@ -2,16 +2,43 @@
    Video Speed Controller — Shared Constants
    ═══════════════════════════════════════════════════ */
 
-// eslint-disable-next-line no-unused-vars
-const VSC = Object.freeze({
+export type VSCTheme = "default" | "catppuccin";
+
+export type VSCAccent =
+  | "rosewater" | "flamingo" | "pink" | "mauve" | "red"
+  | "maroon" | "peach" | "yellow" | "green" | "teal"
+  | "sky" | "sapphire" | "blue" | "lavender";
+
+export interface VSCAccentEntry {
+  name: VSCAccent;
+  hex: string;
+}
+
+export interface VSCStateResponse {
+  speed: number;
+  autoSkip: boolean;
+  theme: VSCTheme;
+  accent: VSCAccent;
+  hasVideo: boolean;
+}
+
+export type VSCMessage =
+  | { type: "VSC_GET_STATE" }
+  | { type: "VSC_SET_SPEED";    value: unknown }
+  | { type: "VSC_SET_AUTOSKIP"; value: unknown }
+  | { type: "VSC_SET_THEME";    value: unknown }
+  | { type: "VSC_SET_ACCENT";   value: unknown }
+  | { type: "VSC_UPDATE_ICON";  theme: VSCTheme; accent: VSCAccent };
+
+export const VSC = Object.freeze({
   STEP: 0.25,
   MIN_SPEED: 0.25,
   MAX_SPEED: 4.0,
-  PRESETS: [0.5, 1, 1.5, 2, 2.5, 3],
+  PRESETS: [0.5, 1, 1.5, 2, 2.5, 3] as readonly number[],
   DEFAULT_SPEED: 1.0,
-  DEFAULT_THEME: "default",
-  DEFAULT_ACCENT: "green",
-  THEMES: ["default", "catppuccin"],
+  DEFAULT_THEME: "default" as VSCTheme,
+  DEFAULT_ACCENT: "green" as VSCAccent,
+  THEMES: ["default", "catppuccin"] as readonly VSCTheme[],
 
   /** Message types exchanged between popup ↔ content script ↔ background SW. */
   MSG: {
@@ -21,7 +48,7 @@ const VSC = Object.freeze({
     SET_THEME:    "VSC_SET_THEME",
     SET_ACCENT:   "VSC_SET_ACCENT",
     UPDATE_ICON:  "VSC_UPDATE_ICON",
-  },
+  } as const,
 
   /** Catppuccin Macchiato accent palette — name → hex (https://catppuccin.com/palette). */
   CATPPUCCIN_ACCENTS: [
@@ -39,7 +66,7 @@ const VSC = Object.freeze({
     { name: "sapphire",  hex: "#7dc4e4" },
     { name: "blue",      hex: "#8aadf4" },
     { name: "lavender",  hex: "#b7bdf8" },
-  ],
+  ] as readonly VSCAccentEntry[],
 
   /** Per-host auto-skip selectors. Matched via substring on location.hostname. */
   SKIP_SELECTORS_BY_HOST: {
@@ -97,38 +124,41 @@ const VSC = Object.freeze({
     "apple.com": [
       ".skip-button",
     ],
-  },
+  } as Record<string, readonly string[]>,
 
   /** Clamp speed within allowed range */
-  clamp(speed) {
+  clamp(speed: number): number {
     return Math.min(this.MAX_SPEED, Math.max(this.MIN_SPEED, speed));
   },
 
   /** Safe parse with NaN guard — returns DEFAULT_SPEED on bad input */
-  parseSpeed(raw) {
-    const n = parseFloat(raw);
+  parseSpeed(raw: unknown): number {
+    const n = parseFloat(raw as string);
     return Number.isFinite(n) ? this.clamp(n) : this.DEFAULT_SPEED;
   },
 
   /** Format speed for display: 1 → "1", 1.5 → "1.5", 1.25 → "1.25" */
-  formatSpeed(s) {
+  formatSpeed(s: number): string {
     return s % 1 === 0 ? s.toFixed(0) : s.toFixed(2).replace(/0$/, "");
   },
 
   /** Sanitize a theme value; falls back to DEFAULT_THEME if unknown. */
-  parseTheme(raw) {
-    return this.THEMES.includes(raw) ? raw : this.DEFAULT_THEME;
+  parseTheme(raw: unknown): VSCTheme {
+    if (typeof raw === "string" && (this.THEMES as readonly string[]).includes(raw)) {
+      return raw as VSCTheme;
+    }
+    return this.DEFAULT_THEME;
   },
 
   /** Sanitize an accent name; falls back to DEFAULT_ACCENT if unknown. */
-  parseAccent(raw) {
+  parseAccent(raw: unknown): VSCAccent {
     return this.CATPPUCCIN_ACCENTS.some((a) => a.name === raw)
-      ? raw
+      ? (raw as VSCAccent)
       : this.DEFAULT_ACCENT;
   },
 
   /** Set/clear data-vsc-theme + data-vsc-accent on a root element (html). */
-  applyTheme(root, theme, accent) {
+  applyTheme(root: Element | null, theme: unknown, accent: unknown): void {
     if (!root) return;
     const t = this.parseTheme(theme);
     if (t === "default") {
@@ -141,9 +171,9 @@ const VSC = Object.freeze({
   },
 
   /** Return the list of skip selectors that apply to the current host. */
-  getSkipSelectors(hostname) {
+  getSkipSelectors(hostname: string | null | undefined): string[] {
     const host = (hostname || "").toLowerCase();
-    const matched = [];
+    const matched: string[] = [];
     for (const [key, list] of Object.entries(this.SKIP_SELECTORS_BY_HOST)) {
       if (host.includes(key)) matched.push(...list);
     }

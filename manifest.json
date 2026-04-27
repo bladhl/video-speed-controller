@@ -9,18 +9,13 @@
     "128": "icons/icon128.png"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": [
-        "constants.js",
-        "content/drag.js",
-        "content/overlay.js",
-        "content/autoskip.js",
-        "content/main.js"
-      ],
+      "js": ["content.js"],
       "css": ["shared.css", "content/overlay.css"],
       "run_at": "document_idle"
     }

@@ -1,12 +1,8 @@
-const { test } = require("node:test");
-const assert = require("node:assert/strict");
-const { loadVSC } = require("./load-constants");
-
-const VSC = loadVSC();
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { VSC } from "../constants.ts";
 
 test("getSkipSelectors returns empty array for unknown hosts", () => {
-  // Arrays come from inside the vm sandbox (different Array prototype),
-  // so compare by length rather than deepEqual against a main-context [].
   assert.equal(VSC.getSkipSelectors("example.com").length, 0);
   assert.equal(VSC.getSkipSelectors("github.com").length, 0);
   assert.equal(VSC.getSkipSelectors("").length, 0);
@@ -57,7 +53,6 @@ test("YouTube selectors do not include end-card / up-next navigation overlays (r
 
 test("YouTube selectors only target ad-skip buttons", () => {
   const selectors = VSC.getSkipSelectors("www.youtube.com");
-  // Every selector should reference the ad-skip button family
   for (const s of selectors) {
     assert.match(s, /\.ytp-(ad-skip|skip-ad)/, `selector "${s}" is not an ad-skip button`);
   }
@@ -67,7 +62,6 @@ test("each host's selectors are syntactically joinable for querySelector", () =>
   for (const host of ["www.netflix.com", "www.youtube.com", "primevideo.com", "disneyplus.com", "crunchyroll.com"]) {
     const selectors = VSC.getSkipSelectors(host);
     if (selectors.length === 0) continue;
-    // join(", ") must produce a non-empty string with no double commas
     const joined = selectors.join(", ");
     assert.ok(joined.length > 0);
     assert.doesNotMatch(joined, /,\s*,/);
