@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════
+   Video Speed Controller — Design Tokens
+   ═══════════════════════════════════════════════════
+
+   Loaded into the host page (via manifest.content_scripts)
+   AND the extension popup (via <link> in popup.html).
+   All names are prefixed `--vsc-` to avoid colliding with
+   host-page CSS variables.
+
+   Theme is selected via attributes on <html>:
+     <html data-vsc-theme="catppuccin" data-vsc-accent="mauve">
+   Default theme (no attribute) = original dark + Spotify-green.
+   See VSC.applyTheme() in constants.js.                       */
+
+:root {
+  /* ── Default theme: original dark + Spotify green ── */
+  --vsc-accent-rgb:          29, 185, 84;
+  --vsc-text-rgb:            255, 255, 255;
+  --vsc-dark:                #141414;
+  --vsc-panel-bg:            rgba(20, 20, 20, 0.92);
+  --vsc-panel-shadow:        rgba(0, 0, 0, 0.55);
+  --vsc-toast-bg:            rgba(0, 0, 0, 0.82);
+
+  /* ── Derived accent tokens (re-resolve when --vsc-accent-rgb changes) ── */
+  --vsc-green:               rgb(var(--vsc-accent-rgb));
+  --vsc-green-hover:         color-mix(in srgb, rgb(var(--vsc-accent-rgb)) 88%, white);
+  --vsc-green-solid-soft:    rgba(var(--vsc-accent-rgb), 0.9);
+  --vsc-green-border:        rgba(var(--vsc-accent-rgb), 0.6);
+  --vsc-green-bg:            rgba(var(--vsc-accent-rgb), 0.15);
+  --vsc-green-bg-active:     rgba(var(--vsc-accent-rgb), 0.25);
+  --vsc-green-glow:          rgba(var(--vsc-accent-rgb), 0.4);
+  --vsc-green-glow-strong:   rgba(var(--vsc-accent-rgb), 0.55);
+
+  /* ── Borders / faint fills (driven by text rgb) ── */
+  --vsc-border-subtle:       rgba(var(--vsc-text-rgb), 0.08);
+  --vsc-border:              rgba(var(--vsc-text-rgb), 0.1);
+  --vsc-border-hover:        rgba(var(--vsc-text-rgb), 0.18);
+  --vsc-bg-faint:            rgba(var(--vsc-text-rgb), 0.04);
+  --vsc-bg-muted:            rgba(var(--vsc-text-rgb), 0.08);
+  --vsc-bg-muted-2:          rgba(var(--vsc-text-rgb), 0.1);
+  --vsc-bg-muted-strong:     rgba(var(--vsc-text-rgb), 0.18);
+
+  /* ── Text shades ── */
+  --vsc-text:                rgb(var(--vsc-text-rgb));
+  --vsc-text-strong:         rgba(var(--vsc-text-rgb), 0.7);
+  --vsc-text-muted:          rgba(var(--vsc-text-rgb), 0.55);
+  --vsc-text-dim:            rgba(var(--vsc-text-rgb), 0.5);
+  --vsc-text-dimmer:         rgba(var(--vsc-text-rgb), 0.4);
+  --vsc-text-faint:          rgba(var(--vsc-text-rgb), 0.35);
+  --vsc-text-fainter:        rgba(var(--vsc-text-rgb), 0.28);
+  --vsc-text-ghostly:        rgba(var(--vsc-text-rgb), 0.2);
+
+  /* Type */
+  --vsc-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════
+   Catppuccin Macchiato theme — surfaces + text
+   Accent defaults to Macchiato green; overridden below
+   per data-vsc-accent attribute.
+   ═══════════════════════════════════════════════════ */
+[data-vsc-theme="catppuccin"] {
+  --vsc-accent-rgb:          166, 218, 149;       /* Macchiato green */
+  --vsc-text-rgb:            202, 211, 245;       /* Macchiato Text  */
+  --vsc-dark:                #24273a;             /* Base   */
+  --vsc-panel-bg:            rgba(30, 32, 48, 0.92);  /* Mantle */
+  --vsc-panel-shadow:        rgba(24, 25, 38, 0.55);  /* Crust  */
+  --vsc-toast-bg:            rgba(24, 25, 38, 0.85);  /* Crust  */
+}
+
+/* Catppuccin Macchiato accent overrides — keep in sync with VSC.CATPPUCCIN_ACCENTS */
+[data-vsc-theme="catppuccin"][data-vsc-accent="rosewater"] { --vsc-accent-rgb: 244, 219, 214; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="flamingo"]  { --vsc-accent-rgb: 240, 198, 198; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="pink"]      { --vsc-accent-rgb: 245, 189, 230; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="mauve"]     { --vsc-accent-rgb: 198, 160, 246; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="red"]       { --vsc-accent-rgb: 237, 135, 150; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="maroon"]    { --vsc-accent-rgb: 238, 153, 160; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="peach"]     { --vsc-accent-rgb: 245, 169, 127; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="yellow"]    { --vsc-accent-rgb: 238, 212, 159; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="green"]     { --vsc-accent-rgb: 166, 218, 149; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="teal"]      { --vsc-accent-rgb: 139, 213, 202; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="sky"]       { --vsc-accent-rgb: 145, 215, 227; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="sapphire"]  { --vsc-accent-rgb: 125, 196, 228; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="blue"]      { --vsc-accent-rgb: 138, 173, 244; }
+[data-vsc-theme="catppuccin"][data-vsc-accent="lavender"]  { --vsc-accent-rgb: 183, 189, 248; }

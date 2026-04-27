@@ -1,0 +1,241 @@
+/* Uses design tokens from ../shared.css */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  width: 260px;
+  font-family: var(--vsc-font);
+  background: var(--vsc-dark);
+  color: var(--vsc-text);
+  padding: 20px 18px 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.header .logo {
+  width: 28px; height: 28px;
+  background: var(--vsc-green);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px;
+}
+.header h1 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.speed-display {
+  text-align: center;
+  padding: 12px 0 16px;
+}
+.speed-num {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.speed-x {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--vsc-text-dimmer);
+  margin-left: 2px;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.controls button {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--vsc-text);
+  transition: background 0.15s;
+}
+.btn-dec, .btn-inc { background: var(--vsc-bg-muted-2); }
+.btn-dec:hover, .btn-inc:hover { background: var(--vsc-bg-muted-strong); }
+.btn-rst { background: var(--vsc-green); }
+.btn-rst:hover { background: var(--vsc-green-hover); }
+
+.presets {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.presets button {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid var(--vsc-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vsc-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.presets button:hover {
+  border-color: var(--vsc-green-border);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg);
+}
+.presets button.active {
+  border-color: var(--vsc-green);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg-active);
+}
+
+.skip-toggle {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  border: 1px solid var(--vsc-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vsc-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.skip-toggle:hover {
+  border-color: var(--vsc-green-border);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg);
+}
+.skip-toggle.active {
+  border-color: var(--vsc-green);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg-active);
+}
+
+.theme-section {
+  background: var(--vsc-bg-faint);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.theme-section h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--vsc-text-faint);
+  margin-bottom: 6px;
+}
+.theme-toggle {
+  display: flex;
+  gap: 4px;
+}
+.theme-toggle button {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid var(--vsc-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vsc-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.theme-toggle button:hover {
+  border-color: var(--vsc-green-border);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg);
+}
+.theme-toggle button.active {
+  border-color: var(--vsc-green);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg-active);
+}
+.accent-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+.accent-picker[hidden] { display: none; }
+.accent-swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.accent-swatch:hover { transform: scale(1.15); }
+.accent-swatch.active {
+  border-color: var(--vsc-text);
+  transform: scale(1.1);
+}
+
+.shortcuts {
+  background: var(--vsc-bg-faint);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.shortcuts h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--vsc-text-faint);
+  margin-bottom: 6px;
+}
+.shortcut-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--vsc-text-muted);
+}
+kbd {
+  display: inline-block;
+  background: var(--vsc-bg-muted-2);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--vsc-text-strong);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 10px;
+  color: var(--vsc-text-ghostly);
+}
+
+.offline-msg {
+  background: var(--vsc-bg-faint);
+  border: 1px solid var(--vsc-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--vsc-text-muted);
+  text-align: center;
+}
+.offline-msg[hidden] { display: none; }
+
+body.offline .controls,
+body.offline .presets,
+body.offline .skip-toggle {
+  opacity: 0.45;
+  pointer-events: none;
+}

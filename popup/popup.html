@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <div class="logo">▶</div>
+    <h1>Video Speed Controller</h1>
+  </div>
+
+  <div class="offline-msg" id="offline-msg" hidden>
+    Open a video page (http/https) to use these controls.
+  </div>
+
+  <div class="speed-display">
+    <span class="speed-num" id="speed-num">1</span><span class="speed-x">×</span>
+  </div>
+
+  <div class="controls">
+    <button class="btn-dec" id="btn-dec">−</button>
+    <button class="btn-rst" id="btn-rst">1×</button>
+    <button class="btn-inc" id="btn-inc">+</button>
+  </div>
+
+  <div class="presets" id="presets">
+    <button data-s="0.5">0.5×</button>
+    <button data-s="1" class="active">1×</button>
+    <button data-s="1.5">1.5×</button>
+    <button data-s="2">2×</button>
+    <button data-s="2.5">2.5×</button>
+    <button data-s="3">3×</button>
+  </div>
+
+  <button class="skip-toggle" id="btn-skip">Auto-Skip: OFF</button>
+
+  <div class="theme-section">
+    <h3>Theme</h3>
+    <div class="theme-toggle" id="theme-toggle">
+      <button data-theme="default">Default</button>
+      <button data-theme="catppuccin">Catppuccin</button>
+    </div>
+    <div class="accent-picker" id="accent-picker" hidden></div>
+  </div>
+
+  <div class="shortcuts">
+    <h3>Keyboard Shortcuts</h3>
+    <div class="shortcut-row"><span>Speed up</span><kbd>]</kbd></div>
+    <div class="shortcut-row"><span>Slow down</span><kbd>[</kbd></div>
+    <div class="shortcut-row"><span>Reset to 1×</span><kbd>\</kbd></div>
+    <div class="shortcut-row"><span>Toggle panel</span><kbd>;</kbd></div>
+  </div>
+
+  <div class="footer">Works on any site with a video</div>
+
+  <script src="../constants.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

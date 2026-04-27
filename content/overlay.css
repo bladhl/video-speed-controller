@@ -1,0 +1,263 @@
+/* ═══════════════════════════════════════════════════
+   Video Speed Controller — Overlay + Toast
+   Uses design tokens from shared.css
+   ═══════════════════════════════════════════════════ */
+
+#vsc-overlay {
+  position: fixed;
+  z-index: 2147483647;
+  font-family: var(--vsc-font);
+  pointer-events: auto;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+#vsc-overlay.vsc-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#vsc-overlay.vsc-minimized .vsc-panel {
+  display: none;
+}
+
+/* ─── Main Panel ─── */
+.vsc-panel {
+  background: var(--vsc-panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--vsc-border-subtle);
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  min-width: 210px;
+  box-shadow: 0 8px 32px var(--vsc-panel-shadow);
+}
+
+/* ─── Title Bar ─── */
+.vsc-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  cursor: grab;
+  user-select: none;
+}
+.vsc-title-bar:active {
+  cursor: grabbing;
+}
+
+.vsc-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--vsc-text-dim);
+}
+
+.vsc-close-btn {
+  background: none;
+  border: none;
+  color: var(--vsc-text-faint);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 2px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.vsc-close-btn:hover {
+  color: var(--vsc-green);
+}
+
+/* ─── Speed Display ─── */
+.vsc-speed-display {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.vsc-speed-value {
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--vsc-text);
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vsc-speed-suffix {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--vsc-text-dimmer);
+  margin-left: 2px;
+}
+
+/* ─── Controls Row ─── */
+.vsc-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vsc-btn {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  color: var(--vsc-text);
+}
+
+.vsc-btn:active {
+  transform: scale(0.95);
+}
+
+.vsc-btn-minus,
+.vsc-btn-plus {
+  background: var(--vsc-bg-muted-2);
+}
+.vsc-btn-minus:hover,
+.vsc-btn-plus:hover {
+  background: var(--vsc-bg-muted-strong);
+}
+
+.vsc-btn-reset {
+  background: var(--vsc-green);
+  flex: 1.2;
+}
+.vsc-btn-reset:hover {
+  background: var(--vsc-green-hover);
+}
+
+/* ─── Preset Row ─── */
+.vsc-presets {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.vsc-preset {
+  flex: 1;
+  padding: 5px 0;
+  border: 1px solid var(--vsc-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vsc-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vsc-preset:hover {
+  border-color: var(--vsc-green-border);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg);
+}
+
+.vsc-preset.vsc-active {
+  border-color: var(--vsc-green);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg-active);
+}
+
+/* ─── Auto-Skip Toggle ─── */
+.vsc-skip-toggle {
+  display: block;
+  width: 100%;
+  padding: 6px 0;
+  margin-top: 8px;
+  border: 1px solid var(--vsc-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vsc-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vsc-skip-toggle:hover {
+  border-color: var(--vsc-green-border);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg);
+}
+
+.vsc-skip-toggle.vsc-active {
+  border-color: var(--vsc-green);
+  color: var(--vsc-text);
+  background: var(--vsc-green-bg-active);
+}
+
+/* ─── Shortcut Hint ─── */
+.vsc-hint {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--vsc-text-fainter);
+  letter-spacing: 0.3px;
+}
+
+.vsc-hint kbd {
+  display: inline-block;
+  background: var(--vsc-border-subtle);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--vsc-text-faint);
+}
+
+/* ─── Mini Floating Button (when minimized) ─── */
+.vsc-mini-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--vsc-green-solid-soft);
+  border: none;
+  color: var(--vsc-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 4px 16px var(--vsc-green-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  margin-left: auto;
+}
+
+.vsc-mini-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 24px var(--vsc-green-glow-strong);
+}
+
+#vsc-overlay.vsc-minimized .vsc-mini-btn {
+  display: block;
+}
+
+/* ─── Speed Change Toast ─── */
+#vsc-toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  z-index: 2147483647;
+  background: var(--vsc-toast-bg);
+  backdrop-filter: blur(10px);
+  color: var(--vsc-text);
+  font-family: var(--vsc-font);
+  font-size: 28px;
+  font-weight: 700;
+  padding: 16px 32px;
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#vsc-toast.vsc-toast-show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}

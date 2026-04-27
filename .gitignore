@@ -1,0 +1,30 @@
+# Dependencies (dev-only; tests use only node built-ins)
+node_modules/
+
+# Package-manager lockfiles — no runtime deps, so lockfile has no value
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Built / packaged extension
+*.zip
+*.crx
+*.pem
+dist/
+build/
