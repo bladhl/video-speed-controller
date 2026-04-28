@@ -3,14 +3,15 @@
    ═══════════════════════════════════════════════════
 
    Per-tab state (currentSpeed, autoSkip, theme, accent)
-   lives only in this content script — no chrome.storage,
-   so two tabs can run independent speeds/themes without
-   interfering. The popup talks to the active tab via
-   chrome.tabs.sendMessage and reads/writes this state.    */
+   is held in memory here and mirrored to the background
+   SW's chrome.storage.session keyed by tabId, so a tab
+   reload restores its previous state. Different tabs
+   stay independent — the SW cleans up on tab close.      */
 
 import {
   VSC,
   type VSCMessage,
+  type VSCSessionState,
   type VSCStateResponse,
   type VSCTheme,
   type VSCAccent,
@@ -23,12 +24,16 @@ let autoSkip = false;
 let theme: VSCTheme = VSC.DEFAULT_THEME;
 let accent: VSCAccent = VSC.DEFAULT_ACCENT;
 
-// Apply the default theme to the host page immediately so any overlay
-// built later inherits the right CSS variables.
-VSC.applyTheme(document.documentElement, theme, accent);
-notifyIconUpdate();
+void boot();
 
-init();
+async function boot(): Promise<void> {
+  await loadPersistedState();
+  // Apply the (possibly restored) theme so the overlay built later
+  // inherits the right CSS variables.
+  VSC.applyTheme(document.documentElement, theme, accent);
+  notifyIconUpdate();
+  init();
+}
 
 /* ── Popup ↔ content script messaging ── */
 chrome.runtime.onMessage.addListener((msg: VSCMessage, _sender, sendResponse) => {
@@ -55,6 +60,7 @@ chrome.runtime.onMessage.addListener((msg: VSCMessage, _sender, sendResponse) =>
     case VSC.MSG.SET_AUTOSKIP:
       autoSkip = !!msg.value;
       if (Overlay.isReady()) Overlay.updateAutoSkip(autoSkip);
+      saveState();
       sendResponse({ ok: true });
       return;
 
@@ -62,6 +68,7 @@ chrome.runtime.onMessage.addListener((msg: VSCMessage, _sender, sendResponse) =>
       theme = VSC.parseTheme(msg.value);
       VSC.applyTheme(document.documentElement, theme, accent);
       notifyIconUpdate();
+      saveState();
       sendResponse({ ok: true });
       return;
 
@@ -69,10 +76,40 @@ chrome.runtime.onMessage.addListener((msg: VSCMessage, _sender, sendResponse) =>
       accent = VSC.parseAccent(msg.value);
       VSC.applyTheme(document.documentElement, theme, accent);
       notifyIconUpdate();
+      saveState();
       sendResponse({ ok: true });
       return;
   }
 });
+
+/* ── Per-tab persistence ──
+   The background SW owns the chrome.storage.session keyed by tabId.
+   We hand it a snapshot on every change and ask for one on boot.    */
+async function loadPersistedState(): Promise<void> {
+  try {
+    const res = (await chrome.runtime.sendMessage({
+      type: VSC.MSG.LOAD_STATE,
+    })) as VSCSessionState | null | undefined;
+    if (!res) return;
+    currentSpeed = VSC.parseSpeed(res.speed);
+    autoSkip = !!res.autoSkip;
+    theme = VSC.parseTheme(res.theme);
+    accent = VSC.parseAccent(res.accent);
+  } catch {
+    // SW unreachable or extension context invalidated — defaults apply.
+  }
+}
+
+function saveState(): void {
+  const state: VSCSessionState = { speed: currentSpeed, autoSkip, theme, accent };
+  try {
+    void chrome.runtime
+      .sendMessage({ type: VSC.MSG.SAVE_STATE, state })
+      .catch(() => {});
+  } catch {
+    /* extension context invalidated — ignore */
+  }
+}
 
 /** Ask the background SW to redraw the toolbar icon for THIS tab. */
 function notifyIconUpdate(): void {
@@ -206,9 +243,11 @@ function setSpeed(speed: number): void {
   currentSpeed = VSC.clamp(speed);
   applySpeed();
   if (Overlay.isReady()) Overlay.showToast(currentSpeed);
+  saveState();
 }
 
 function toggleAutoSkip(): void {
   autoSkip = !autoSkip;
   if (Overlay.isReady()) Overlay.updateAutoSkip(autoSkip);
+  saveState();
 }

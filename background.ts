@@ -8,7 +8,12 @@
    with the sender's tabId, so two open tabs can show
    icons of different colors at the same time.            */
 
-import { VSC, type VSCMessage, type VSCTheme } from "./constants";
+import {
+  VSC,
+  type VSCMessage,
+  type VSCSessionState,
+  type VSCTheme,
+} from "./constants";
 
 interface RGB {
   r: number;
@@ -103,9 +108,67 @@ async function setTabIcon(
   }
 }
 
-chrome.runtime.onMessage.addListener((msg: VSCMessage, sender) => {
-  if (!msg || msg.type !== VSC.MSG.UPDATE_ICON) return;
-  const tabId = sender.tab?.id;
-  if (tabId == null) return;
-  void setTabIcon(tabId, msg.theme, msg.accent);
+/* ── Per-tab session state (chrome.storage.session) ──
+   Survives reloads and SW restarts but not browser close. Keyed by
+   tabId so each tab keeps its own speed/autoSkip/theme/accent. The
+   key is removed when the tab is closed.                            */
+function stateKey(tabId: number): string {
+  return `vsc:state:${tabId}`;
+}
+
+function sanitizeState(raw: unknown): VSCSessionState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<VSCSessionState>;
+  if (
+    typeof r.speed !== "number" ||
+    typeof r.autoSkip !== "boolean" ||
+    typeof r.theme !== "string" ||
+    typeof r.accent !== "string"
+  ) {
+    return null;
+  }
+  return {
+    speed: VSC.parseSpeed(r.speed),
+    autoSkip: r.autoSkip,
+    theme: VSC.parseTheme(r.theme),
+    accent: VSC.parseAccent(r.accent),
+  };
+}
+
+chrome.runtime.onMessage.addListener((msg: VSCMessage, sender, sendResponse) => {
+  if (!msg) return;
+
+  if (msg.type === VSC.MSG.UPDATE_ICON) {
+    const tabId = sender.tab?.id;
+    if (tabId == null) return;
+    void setTabIcon(tabId, msg.theme, msg.accent);
+    return;
+  }
+
+  if (msg.type === VSC.MSG.LOAD_STATE) {
+    const tabId = sender.tab?.id;
+    if (tabId == null) {
+      sendResponse(null);
+      return;
+    }
+    const key = stateKey(tabId);
+    chrome.storage.session
+      .get(key)
+      .then((data) => sendResponse(sanitizeState(data[key])))
+      .catch(() => sendResponse(null));
+    return true; // async sendResponse
+  }
+
+  if (msg.type === VSC.MSG.SAVE_STATE) {
+    const tabId = sender.tab?.id;
+    if (tabId == null) return;
+    const clean = sanitizeState(msg.state);
+    if (!clean) return;
+    void chrome.storage.session.set({ [stateKey(tabId)]: clean });
+    return;
+  }
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void chrome.storage.session.remove(stateKey(tabId)).catch(() => {});
 });

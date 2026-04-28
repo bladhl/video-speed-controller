@@ -22,13 +22,23 @@ export interface VSCStateResponse {
   hasVideo: boolean;
 }
 
+/** Subset of state that survives reloads via chrome.storage.session, keyed per-tab. */
+export interface VSCSessionState {
+  speed: number;
+  autoSkip: boolean;
+  theme: VSCTheme;
+  accent: VSCAccent;
+}
+
 export type VSCMessage =
   | { type: "VSC_GET_STATE" }
   | { type: "VSC_SET_SPEED";    value: unknown }
   | { type: "VSC_SET_AUTOSKIP"; value: unknown }
   | { type: "VSC_SET_THEME";    value: unknown }
   | { type: "VSC_SET_ACCENT";   value: unknown }
-  | { type: "VSC_UPDATE_ICON";  theme: VSCTheme; accent: VSCAccent };
+  | { type: "VSC_UPDATE_ICON";  theme: VSCTheme; accent: VSCAccent }
+  | { type: "VSC_LOAD_STATE" }
+  | { type: "VSC_SAVE_STATE";   state: VSCSessionState };
 
 export const VSC = Object.freeze({
   STEP: 0.25,
@@ -48,6 +58,8 @@ export const VSC = Object.freeze({
     SET_THEME:    "VSC_SET_THEME",
     SET_ACCENT:   "VSC_SET_ACCENT",
     UPDATE_ICON:  "VSC_UPDATE_ICON",
+    LOAD_STATE:   "VSC_LOAD_STATE",
+    SAVE_STATE:   "VSC_SAVE_STATE",
   } as const,
 
   /** Catppuccin Macchiato accent palette — name → hex (https://catppuccin.com/palette). */
