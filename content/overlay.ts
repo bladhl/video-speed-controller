@@ -5,15 +5,19 @@
    Owns all UI under #vsc-overlay and #vsc-toast. Pure DOM —
    no storage, no observers. main.ts wires the callbacks.     */
 
-import { VSC } from "../constants";
+import { VSC, type VSCPosition } from "../constants";
 import { makeDraggable } from "./drag";
 
 export interface VSCOverlayInitOptions {
   initialSpeed: number;
   initialAutoSkip: boolean;
+  initialMinimized: boolean;
+  initialPosition: VSCPosition | null;
   onChangeSpeed: (delta: number) => void;
   onSetSpeed: (speed: number) => void;
   onToggleAutoSkip: () => void;
+  onToggle: (minimized: boolean) => void;
+  onMove: (pos: VSCPosition) => void;
 }
 
 let overlayEl: HTMLDivElement | null = null;
@@ -39,16 +43,17 @@ export function isReady(): boolean {
 export function init(opts: VSCOverlayInitOptions): void {
   if (overlayEl) return;
   cb = opts;
-  createOverlay(opts.initialSpeed, opts.initialAutoSkip);
+  createOverlay(opts);
   createToast();
 }
 
-function createOverlay(initialSpeed: number, initialAutoSkip: boolean): void {
+function createOverlay(opts: VSCOverlayInitOptions): void {
+  const { initialSpeed, initialAutoSkip, initialMinimized, initialPosition } = opts;
   const callbacks = cb!;
 
   overlayEl = document.createElement("div");
   overlayEl.id = "vsc-overlay";
-  overlayEl.className = "vsc-visible";
+  overlayEl.className = "vsc-visible" + (initialMinimized ? " vsc-minimized" : "");
 
   const panel = document.createElement("div");
   panel.className = "vsc-panel";
@@ -143,13 +148,32 @@ function createOverlay(initialSpeed: number, initialAutoSkip: boolean): void {
   miniBtnEl.textContent = VSC.formatSpeed(initialSpeed) + "×";
 
   overlayEl.append(panel, miniBtnEl);
-  overlayEl.style.bottom = "80px";
-  overlayEl.style.right = "24px";
   document.body.appendChild(overlayEl);
+  applyInitialPosition(initialPosition);
 
-  // Draggable via title bar (panel mode) and mini button (minimized mode)
-  makeDraggable(overlayEl, titleBar, { onClick: null });
-  makeDraggable(overlayEl, miniBtnEl, { onClick: toggle });
+  // Draggable via title bar (panel mode) and mini button (minimized mode).
+  // Both report drag-end positions so main.ts can persist them.
+  const reportMove = (pos: { left: number; top: number }) => callbacks.onMove(pos);
+  makeDraggable(overlayEl, titleBar,  { onClick: null,   onDragEnd: reportMove });
+  makeDraggable(overlayEl, miniBtnEl, { onClick: toggle, onDragEnd: reportMove });
+}
+
+/** Restore a saved drag position (clamped to the current viewport), or
+ *  fall back to the default bottom-right anchor if none was stored.    */
+function applyInitialPosition(pos: VSCPosition | null): void {
+  if (!overlayEl) return;
+  if (!pos) {
+    overlayEl.style.bottom = "80px";
+    overlayEl.style.right = "24px";
+    return;
+  }
+  overlayEl.style.bottom = "auto";
+  overlayEl.style.right = "auto";
+  const rect = overlayEl.getBoundingClientRect();
+  const left = Math.max(0, Math.min(window.innerWidth  - rect.width,  pos.left));
+  const top  = Math.max(0, Math.min(window.innerHeight - rect.height, pos.top));
+  overlayEl.style.left = left + "px";
+  overlayEl.style.top  = top  + "px";
 }
 
 function createToast(): void {
@@ -160,7 +184,8 @@ function createToast(): void {
 
 export function toggle(): void {
   if (!overlayEl) return;
-  overlayEl.classList.toggle("vsc-minimized");
+  const isMin = overlayEl.classList.toggle("vsc-minimized");
+  cb?.onToggle(isMin);
 }
 
 export function updateSpeed(speed: number): void {

@@ -11,6 +11,7 @@
 import {
   VSC,
   type VSCMessage,
+  type VSCPosition,
   type VSCSessionState,
   type VSCStateResponse,
   type VSCTheme,
@@ -23,6 +24,8 @@ let currentSpeed: number = VSC.DEFAULT_SPEED;
 let autoSkip = false;
 let theme: VSCTheme = VSC.DEFAULT_THEME;
 let accent: VSCAccent = VSC.DEFAULT_ACCENT;
+let minimized = false;
+let position: VSCPosition | null = null;
 
 void boot();
 
@@ -95,13 +98,22 @@ async function loadPersistedState(): Promise<void> {
     autoSkip = !!res.autoSkip;
     theme = VSC.parseTheme(res.theme);
     accent = VSC.parseAccent(res.accent);
+    minimized = !!res.minimized;
+    position = res.position ?? null;
   } catch {
     // SW unreachable or extension context invalidated — defaults apply.
   }
 }
 
 function saveState(): void {
-  const state: VSCSessionState = { speed: currentSpeed, autoSkip, theme, accent };
+  const state: VSCSessionState = {
+    speed: currentSpeed,
+    autoSkip,
+    theme,
+    accent,
+    minimized,
+    position,
+  };
   try {
     void chrome.runtime
       .sendMessage({ type: VSC.MSG.SAVE_STATE, state })
@@ -136,11 +148,25 @@ function ensureUI(): void {
   Overlay.init({
     initialSpeed: currentSpeed,
     initialAutoSkip: autoSkip,
+    initialMinimized: minimized,
+    initialPosition: position,
     onChangeSpeed: changeSpeed,
     onSetSpeed: setSpeed,
     onToggleAutoSkip: toggleAutoSkip,
+    onToggle: handleToggle,
+    onMove: handleMove,
   });
   applySpeed();
+}
+
+function handleToggle(isMin: boolean): void {
+  minimized = isMin;
+  saveState();
+}
+
+function handleMove(pos: VSCPosition): void {
+  position = pos;
+  saveState();
 }
 
 function getVideo(): HTMLVideoElement | null {

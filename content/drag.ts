@@ -5,6 +5,8 @@
 export interface VSCDragOptions {
   onClick?: (() => void) | null;
   excludeSelector?: string;
+  /** Fires once after a real drag ends (not on simple clicks). */
+  onDragEnd?: ((pos: { left: number; top: number }) => void) | null;
 }
 
 /**
@@ -71,6 +73,13 @@ export function makeDraggable(
   function onUp(): void {
     document.removeEventListener("mousemove", onMove);
     document.removeEventListener("mouseup", onUp);
-    if (!hasDragged && opts.onClick) opts.onClick();
+    if (hasDragged) {
+      if (opts.onDragEnd) {
+        const rect = el.getBoundingClientRect();
+        opts.onDragEnd({ left: rect.left, top: rect.top });
+      }
+    } else if (opts.onClick) {
+      opts.onClick();
+    }
   }
 }

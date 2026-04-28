@@ -118,20 +118,30 @@ function stateKey(tabId: number): string {
 
 function sanitizeState(raw: unknown): VSCSessionState | null {
   if (!raw || typeof raw !== "object") return null;
-  const r = raw as Partial<VSCSessionState>;
+  const r = raw as Record<string, unknown>;
   if (
-    typeof r.speed !== "number" ||
-    typeof r.autoSkip !== "boolean" ||
-    typeof r.theme !== "string" ||
-    typeof r.accent !== "string"
+    typeof r["speed"] !== "number" ||
+    typeof r["autoSkip"] !== "boolean" ||
+    typeof r["theme"] !== "string" ||
+    typeof r["accent"] !== "string"
   ) {
     return null;
   }
+  let position: VSCSessionState["position"] = null;
+  const p = r["position"];
+  if (p && typeof p === "object") {
+    const pp = p as Record<string, unknown>;
+    if (typeof pp["left"] === "number" && typeof pp["top"] === "number") {
+      position = { left: pp["left"] as number, top: pp["top"] as number };
+    }
+  }
   return {
-    speed: VSC.parseSpeed(r.speed),
-    autoSkip: r.autoSkip,
-    theme: VSC.parseTheme(r.theme),
-    accent: VSC.parseAccent(r.accent),
+    speed: VSC.parseSpeed(r["speed"]),
+    autoSkip: r["autoSkip"] as boolean,
+    theme: VSC.parseTheme(r["theme"]),
+    accent: VSC.parseAccent(r["accent"]),
+    minimized: typeof r["minimized"] === "boolean" ? (r["minimized"] as boolean) : false,
+    position,
   };
 }
 

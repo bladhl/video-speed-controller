@@ -22,12 +22,19 @@ export interface VSCStateResponse {
   hasVideo: boolean;
 }
 
+export interface VSCPosition {
+  left: number;
+  top: number;
+}
+
 /** Subset of state that survives reloads via chrome.storage.session, keyed per-tab. */
 export interface VSCSessionState {
   speed: number;
   autoSkip: boolean;
   theme: VSCTheme;
   accent: VSCAccent;
+  minimized: boolean;
+  position: VSCPosition | null;
 }
 
 export type VSCMessage =
