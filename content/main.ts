@@ -105,7 +105,21 @@ async function loadPersistedState(): Promise<void> {
   }
 }
 
+/**
+ * Coalesce burst writes (e.g. mashing `]` to ramp speed) into a single
+ * SW round-trip. The latest snapshot wins; we only ever fire the most
+ * recent state, so the trailing save is always correct.
+ */
+const SAVE_DEBOUNCE_MS = 150;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
 function saveState(): void {
+  if (saveTimer) return;
+  saveTimer = setTimeout(flushSave, SAVE_DEBOUNCE_MS);
+}
+
+function flushSave(): void {
+  saveTimer = null;
   const state: VSCSessionState = {
     speed: currentSpeed,
     autoSkip,
@@ -122,6 +136,15 @@ function saveState(): void {
     /* extension context invalidated — ignore */
   }
 }
+
+// Flush any pending snapshot before the page unloads, so a fast tab
+// close right after a state change doesn't lose the last write.
+window.addEventListener("pagehide", () => {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    flushSave();
+  }
+});
 
 /** Ask the background SW to redraw the toolbar icon for THIS tab. */
 function notifyIconUpdate(): void {
